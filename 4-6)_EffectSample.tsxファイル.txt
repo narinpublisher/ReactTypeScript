@@ -1,0 +1,72 @@
+✅4-5　useEffect：コンポーネントのライフサイクルを制御する
+
+
+// src/components/EffectSample.tsx
+import { useEffect, useState } from "react";
+
+function EffectSample() {
+  const [count, setCount] = useState<number>(0);
+  const [userId, setUserId] = useState<number>(1);
+
+  // ① 毎レンダリング後に実行
+  useEffect(() => {
+    console.log("① レンダリングのたびに実行");
+  });
+
+  // ② 初回マウント時だけ実行
+  useEffect(() => {
+    console.log("② コンポーネント表示時に1回だけ実行");
+  }, []);
+
+  // ③ userId が変化したときだけ実行
+  useEffect(() => {
+    console.log("③ userId が変更されました:", userId);
+  }, [userId]);
+
+  // ④ クリーンアップ処理
+  useEffect(() => {
+    console.log("④ タイマー開始");
+
+    const timer = setInterval(() => {
+      console.log("tick");
+    }, 1000);
+
+    return () => {
+      clearInterval(timer);
+      console.log("④ cleanup実行：タイマーを解除");
+    };
+  }, []);
+
+  return (
+    <div style={{ padding: "32px", textAlign: "center" }}>
+      <h1>useEffect サンプル</h1>
+
+      <h2>count: {count}</h2>
+
+      <div
+        style={{
+          display: "flex",
+          gap: "12px",
+          justifyContent: "center",
+          marginBottom: "24px",
+        }}
+      >
+        <button onClick={() => setCount(count + 1)}>
+          count を増やす
+        </button>
+
+        <button onClick={() => setUserId(userId + 1)}>
+          userId を変更
+        </button>
+      </div>
+
+      <p>現在の userId: {userId}</p>
+
+      <p style={{ color: "#666" }}>
+        Chrome DevTools の Console を確認してください。
+      </p>
+    </div>
+  );
+}
+
+export default EffectSample;

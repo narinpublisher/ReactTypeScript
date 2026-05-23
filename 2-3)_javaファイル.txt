@@ -1,0 +1,16 @@
+2-3　interfaceとtype：オブジェクトの形を定義する
+
+//  📁 c:\de\my-react-app\src\samples\ User.java
+
+
+public interface User {
+    String  getName();
+    int     getAge();
+    String  getEmail();
+}
+
+// 実装クラスが必要
+public class UserImpl implements User {
+    // ... 実装
+}
+

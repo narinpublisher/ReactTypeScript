@@ -1,0 +1,12 @@
+2-2　基本の型：Javaの型をTypeScriptに翻訳する
+
+//  📁 c:\de\my-react-app\src\sample.java
+
+String   name    = "田中";
+int      age     = 28;
+boolean  isAdmin = true;
+String[] tags    = {"react", "ts"};
+
+// null許容はアノテーション等が必要
+@Nullable String nickname = null;
+

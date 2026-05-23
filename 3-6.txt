@@ -1,0 +1,38 @@
+✅ 3-3　Props：コンポーネントへのデータ受け渡し
+
+
+// c: > dev > my-react-app > src >App.tsx
+// Props定義とコンポーネント実装の基本形
+// ① interfaceを使ってPropsの型を定義する 
+interface ButtonProps {
+  label:    string;          // 必須
+  onClick:  () => void;      // クリック時の処理（関数型）
+  color?:   "primary" | "danger" | "default";  // 省略可能
+  disabled?: boolean;        // 省略可能
+}
+
+// ② コンポーネント関数の引数にPropsの型をつける
+function Button({ label, onClick, color = "default", disabled = false }: ButtonProps) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`btn btn-${color}`}
+    >
+      {label}
+    </button>
+  );
+}
+
+// ③ 使う側（親コンポーネント）
+function App() {
+  return (
+    <div>
+      <Button label="SEND" onClick={() => console.log("send！")} color="primary" />
+      <Button label="DELETE" onClick={() => console.log("delete！")} color="danger" />
+      <Button label="CANCEL" onClick={() => console.log("cancel")} />
+    </div>
+  );
+}
+
+export default App;

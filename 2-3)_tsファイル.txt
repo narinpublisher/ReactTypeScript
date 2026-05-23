@@ -1,0 +1,17 @@
+// 📁src/sample/user.ts
+
+// 📁TypeScript (ts)：interface定義
+
+interface User {
+  name:  string;
+  age:   number;
+  email: string;
+}
+
+// 実装クラスは不要
+// オブジェクトリテラルがそのまま使える
+const user: User = {
+  name: "田中", age: 28,
+  email: "t@example.com",
+};
+

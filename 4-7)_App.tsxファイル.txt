@@ -1,0 +1,11 @@
+✅ 4-6　【ハンズオン③】タイマー：useStateとuseEffectの組み合わせ
+
+
+// src/App.tsx
+import Timer from "./components/Timer";
+
+function App() {
+  return <Timer />;
+}
+
+export default App;

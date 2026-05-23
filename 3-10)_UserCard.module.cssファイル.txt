@@ -1,0 +1,55 @@
+✅  3-6　【ハンズオン】UserCardコンポーネントを設計・実装する
+
+/*  C: > dev > my-react-app > src > components > UserCard.module.css   */
+
+.card {
+  border:        1px solid #d0dde8;
+  border-radius: 10px;
+  padding:       20px 24px;
+  background:    #ffffff;
+  box-shadow:    0 2px 8px rgba(31, 56, 100, 0.08);
+  transition:    box-shadow 0.2s ease;
+}
+.card:hover {
+  box-shadow: 0 4px 16px rgba(31, 56, 100, 0.15);
+}
+
+.header {
+  display:         flex;
+  justify-content: space-between;
+  align-items:     center;
+  margin-bottom:   8px;
+}
+
+.name {
+  font-size:   18px;
+  font-weight: bold;
+  color:       #1F3864;
+  margin:      0;
+}
+
+.adminBadge {
+  background:    #EBF3FB;
+  color:         #2E75B6;
+  font-size:     12px;
+  font-weight:   bold;
+  padding:       3px 10px;
+  border-radius: 12px;
+}
+
+.email {
+  font-size:    14px;
+  color:        #767676;
+  margin:       4px 0;
+}
+
+.department {
+  font-size:  13px;
+  color:      #2E75B6;
+  margin-top: 8px;
+}
+
+.highlighted {
+  border-color: #2E75B6;
+  background:   #EBF3FB;
+}

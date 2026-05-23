@@ -1,0 +1,28 @@
+✅ 4-6　【ハンズオン③】タイマー：useStateとuseEffectの組み合わせ
+
+
+// src/App.tsx
+import { useState } from "react";
+import EffectSample from "./components/EffectSample";
+
+function App() {
+  const [show, setShow] = useState(true);
+
+  return (
+    <div style={{ textAlign: "center", padding: "32px" }}>
+      <button
+        onClick={() => setShow(!show)}
+        style={{
+          marginBottom: "24px",
+          padding: "8px 16px",
+        }}
+      >
+        コンポーネント表示切替
+      </button>
+
+      {show && <EffectSample />}
+    </div>
+  );
+}
+
+export default App;

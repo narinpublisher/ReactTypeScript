@@ -1,0 +1,144 @@
+✅ 6-8　useSearchParams()：クエリパラメータを読み書きする
+
+
+
+🌸 変更するファイル
+
+// 📁 src/pages/PostList.tsx
+import {
+  useSearchParams,
+} from "react-router-dom";
+
+import {
+  useState,
+} from "react";
+
+function PostList() {
+
+  const [
+    searchParams,
+    setSearchParams,
+  ] = useSearchParams();
+
+  const [
+    inputValue,
+    setInputValue,
+  ] = useState(
+    searchParams.get("q") ?? ""
+  );
+
+  // URLから取得
+  const q =
+    searchParams.get("q") ?? "";
+
+  const page = Number(
+    searchParams.get("page") ?? "1"
+  );
+
+  // 検索
+  const handleSearch = () => {
+
+    setSearchParams({
+      q: inputValue,
+      page: "1",
+    });
+  };
+
+  // 次ページ
+  const handleNextPage = () => {
+
+    setSearchParams({
+      q,
+      page: String(page + 1),
+    });
+  };
+
+  return (
+    <div
+      style={{
+        maxWidth: "640px",
+        margin: "32px auto",
+        padding: "24px",
+        background: "#ffffff",
+        borderRadius: "10px",
+        textAlign: "left",
+      }}
+    >
+
+      <h1>投稿一覧</h1>
+
+      <div
+        style={{
+          display: "flex",
+          gap: "8px",
+          marginBottom: "16px",
+        }}
+      >
+
+        <input
+          value={inputValue}
+          onChange={e =>
+            setInputValue(e.target.value)
+          }
+          placeholder="検索キーワード"
+          style={{
+            padding: "8px",
+            flex: 1,
+          }}
+        />
+
+        <button
+          onClick={handleSearch}
+          style={{
+            padding: "8px 16px",
+          }}
+        >
+          検索
+        </button>
+
+      </div>
+
+      <p>
+        ページ {page}
+      </p>
+
+      <p>
+        キーワード:
+        {" "}
+        {q || "（なし）"}
+      </p>
+
+      <button
+        onClick={handleNextPage}
+        style={{
+          marginTop: "16px",
+          padding: "8px 16px",
+        }}
+      >
+        次のページ →
+      </button>
+
+    </div>
+  );
+}
+
+export default PostList;
+
+//////////////////////////
+
+
+
+✅実行
+
+コマンドプロンプト
+
+c:\dev\my-react-app>npm run dev
+
+
+
+
+
+
+
+
+

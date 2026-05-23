@@ -1,0 +1,17 @@
+✅  3-6　【ハンズオン】UserCardコンポーネントを設計・実装する
+
+//  src/types/types.ts
+
+export interface User {
+  id: number;
+  name: string;
+  username: string;
+  email: string;
+
+  department?: string;
+  isAdmin?: boolean;
+
+  address: {
+    city: string;
+  };
+}

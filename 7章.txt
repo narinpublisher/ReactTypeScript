@@ -1,0 +1,310 @@
+①実習プロジェクト（Zustand Auth Demo）
+
+📁 プロジェクト構造
+
+src/
+ ├─ stores/
+ │   └─ authStore.ts
+ ├─ components/
+ │   ├─ AuthGuard.tsx
+ │   ├─ Layout.tsx
+ │   ├─ Sidebar.tsx
+ │   ├─ UserMenu.tsx
+ │   ├─ CounterA.tsx
+ │   ├─ CounterB.tsx
+ ├─ pages/
+ │   ├─ Login.tsx
+ │   ├─ Posts.tsx
+ ├─ App.tsx
+ ├─ main.tsx
+
+
+
+
+1) Zustand Store(核心)
+
+//  📁 src/stores/authStore.ts
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+type User = {
+  id: number;
+  name: string;
+};
+
+type AuthState = {
+  user: User | null;
+  login: (name: string) => void;
+  logout: () => void;
+};
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+
+      login: (name) =>
+        set({
+          user: {
+            id: Date.now(),
+            name,
+          },
+        }),
+
+      logout: () => set({ user: null }),
+    }),
+    {
+      name: "auth-storage",
+    }
+  )
+);
+
+////////////////////////////////
+
+
+
+2) AuthGuard(ルーティング保護)
+
+//  📁 src/components/AuthGuard.tsx
+
+import { ReactNode } from "react";
+import { useAuthStore } from "../stores/authStore";
+import { Navigate } from "react-router-dom";
+
+export default function AuthGuard({ children }: { children: ReactNode }) {
+  const user = useAuthStore((s) => s.user);
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+//////////////////////////////////
+
+
+3) Login Page
+
+//  📁 src/pages/Login.tsx
+
+import { useState } from "react";
+import { useAuthStore } from "../stores/authStore";
+import { useNavigate } from "react-router-dom";
+
+export default function Login() {
+  const [name, setName] = useState("");
+  const login = useAuthStore((s) => s.login);
+  const navigate = useNavigate();
+
+  const handleLogin = () => {
+    if (!name) return;
+    login(name);
+    navigate("/posts");
+  };
+
+  return (
+    <div style={{ padding: 20 }}>
+      <h2>Login Page</h2>
+
+      <input
+        placeholder="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+
+      <button onClick={handleLogin}>Login</button>
+    </div>
+  );
+}
+
+//////////////////////////
+
+
+4) Layout + Sidebar + UserMenu
+
+//  📁 src/components/Layout.tsx
+
+import Sidebar from "./Sidebar";
+
+export default function Layout({ children }: any) {
+  return (
+    <div style={{ display: "flex" }}>
+      <Sidebar />
+      <div style={{ padding: 20, width: "100%" }}>{children}</div>
+    </div>
+  );
+}
+
+//////////////////////////////
+
+
+//  📁 src/components/Sidebar.tsx
+
+import UserMenu from "./UserMenu";
+
+export default function Sidebar() {
+  return (
+    <div style={{ width: 200, background: "#eee", padding: 10 }}>
+      <h3>Sidebar</h3>
+      <UserMenu />
+    </div>
+  );
+}
+
+/////////////////////////////
+
+//  📁 src/components/UserMenu.tsx
+
+import { useAuthStore } from "../stores/authStore";
+
+export default function UserMenu() {
+  const { user, logout } = useAuthStore();
+
+  return (
+    <div>
+      <p>User: {user?.name}</p>
+      <button onClick={logout}>Logout</button>
+    </div>
+  );
+}
+
+/////////////////////////////
+
+
+5) Counter A/B (Zustand 共有概念用)
+
+//  📁 src/stores/counterStore.ts (追加)
+
+import { create } from "zustand";
+
+type State = {
+  count: number;
+  inc: () => void;
+};
+
+export const useCounterStore = create<State>((set) => ({
+  count: 0,
+  inc: () => set((s) => ({ count: s.count + 1 })),
+}));
+
+//////////////////////////
+
+
+//  📁 src/components/ CounterA.tsx
+
+import { useCounterStore } from "../stores/counterStore";
+
+export default function CounterA() {
+  const count = useCounterStore((s) => s.count);
+  const inc = useCounterStore((s) => s.inc);
+
+  return (
+    <div>
+      <h4>Counter A</h4>
+      <p>{count}</p>
+      <button onClick={inc}>+1</button>
+    </div>
+  );
+}
+
+/////////////////////////////////
+
+
+
+//  📁 src/components/CounterB.tsx
+
+import { useCounterStore } from "../stores/counterStore";
+
+export default function CounterB() {
+  const count = useCounterStore((s) => s.count);
+
+  return (
+    <div>
+      <h4>Counter B</h4>
+      <p>{count}</p>
+    </div>
+  );
+}
+
+///////////////////////////////
+
+
+
+6) App Router
+
+//  📁 src/App.tsx
+
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/Login";
+import Layout from "./components/Layout";
+import AuthGuard from "./components/AuthGuard";
+import CounterA from "./components/CounterA";
+import CounterB from "./components/CounterB";
+
+function Posts() {
+  return (
+    <div>
+      <h2>Posts Page</h2>
+      <CounterA />
+      <CounterB />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+<Routes>
+  <Route path="/" element={<Navigate to="/login" replace />} />
+  <Route path="/login" element={<Login />} />
+
+  <Route
+    path="/posts"
+    element={
+      <AuthGuard>
+        <Layout>
+          <Posts />
+        </Layout>
+      </AuthGuard>
+    }
+  />
+</Routes>
+    </BrowserRouter>
+  );
+}
+
+///////////////////////////////////////////
+
+
+
+🔄 コマンドプロンプトを開き、プロジェクトのルートで実行します。
+
+npm install zustand
+
+「Zustandという機能（ライブラリ）をMy Reactプロジェクトに追加インストールするコマンド」です。
+
+
+c:\dev\my-react-app> npm install zustand
+
+c:\dev\my-react-app> npm run dev
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

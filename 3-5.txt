@@ -1,0 +1,32 @@
+▶  ⑥ リストのレンダリング：map()でJSXの配列を作る
+
+
+// c: > dev > my-react-app > src > App.tsx
+
+// map()でリストを描画する
+const users = [
+  { id: 1, name: "田中" },
+  { id: 2, name: "鈴木" },
+  { id: 3, name: "佐藤" },
+];
+
+export default function App() {
+  return (
+    <div style={{ textAlign: "left" }}>
+      <UserList />
+    </div>
+  );
+}
+
+function UserList() {
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>
+          {/* key は必須：Reactが差分を追跡するために使う */}
+          {user.name}
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -1,0 +1,27 @@
+✅4-3　【ハンズオン①】カウンターアプリ
+
+
+// C: > dev > my-react-app > src > components > Counter.tsx
+
+import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState<number>(0);
+
+  return (
+    <div style={{ textAlign: "center", padding: "32px" }}>
+      <h2 style={{ fontSize: "64px", margin: "0 0 24px" }}>{count}</h2>
+
+      <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+        <button onClick={() => setCount(prev => prev - 1)}>－ 減らす</button>
+        <button onClick={() => setCount(0)}>リセット</button>
+        <button onClick={() => setCount(prev => prev + 1)}>＋ 増やす</button>
+      </div>
+
+      {count > 10 && <p style={{ color: "red" }}>10を超えました！</p>}
+      {count < 0  && <p style={{ color: "blue" }}>マイナスです</p>}
+    </div>
+  );
+}
+
+export default Counter;

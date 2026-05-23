@@ -1,0 +1,57 @@
+✅ 4-8　カスタムHook：共通ロジックをuse〇〇に切り出す
+
+
+// src/components/Counter.tsx
+import useCounter from "../hooks/useCounter";
+
+function Counter() {
+  // カスタムHookを利用
+  const {
+    count,
+    increment,
+    decrement,
+    reset,
+  } = useCounter(0);
+
+  return (
+    <div
+      style={{
+        textAlign: "center",
+        padding: "48px",
+      }}
+    >
+      <h1>カスタムHook サンプル</h1>
+
+      <h2
+        style={{
+          fontSize: "64px",
+          marginBottom: "24px",
+        }}
+      >
+        {count}
+      </h2>
+
+      <div
+        style={{
+          display: "flex",
+          gap: "12px",
+          justifyContent: "center",
+        }}
+      >
+        <button onClick={decrement}>
+          － 減らす
+        </button>
+
+        <button onClick={reset}>
+          リセット
+        </button>
+
+        <button onClick={increment}>
+          ＋ 増やす
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default Counter;

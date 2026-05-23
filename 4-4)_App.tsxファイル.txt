@@ -1,0 +1,15 @@
+✅ 4-4　【ハンズオン②】ToDoリスト：配列の状態管理
+
+
+// src/App.tsx
+import TodoList from "./components/TodoList";
+
+function App() {
+  return (
+    <div>
+      <TodoList />
+    </div>
+  );
+}
+
+export default App;

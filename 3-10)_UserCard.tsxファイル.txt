@@ -1,0 +1,62 @@
+✅  3-6　【ハンズオン】UserCardコンポーネントを設計・実装する
+
+
+// C: > dev > my-react-app > src > components > UserCard.tsx
+
+import type { User } from "../types/types";
+import styles from "./UserCard.module.css";
+
+// ① Propsの型定義
+interface UserCardProps {
+  user:            User;
+  isHighlighted?:  boolean;   // ハイライト表示（省略可能、デフォルトfalse）
+  onClickEdit?:    (userId: number) => void;  // 編集ボタンのコールバック（省略可能）
+}
+
+// ② コンポーネント実装
+function UserCard({ user, isHighlighted = false, onClickEdit }: UserCardProps) {
+
+  // 編集ボタンのクリックハンドラ
+  const handleEdit = () => {
+    if (onClickEdit) {
+      onClickEdit(user.id);
+    }
+  };
+
+  return (
+    <div
+      className={
+        isHighlighted
+          ? `${styles.card} ${styles.highlighted}`  // 複数クラスの結合
+          : styles.card
+      }
+    >
+      {/* ヘッダー行：名前と管理者バッジ */}
+      <div className={styles.header}>
+        <h2 className={styles.name}>{user.name}</h2>
+        {user.isAdmin && (
+          <>
+            {/* 管理者の場合だけバッジを表示 */}
+            <span>管理者</span>
+          </>
+        )}
+      </div>
+
+      {/* メールアドレス */}
+      <p className={styles.email}>{user.email}</p>
+
+      {/* 部署（省略可能プロパティ：あれば表示） */}
+      {user.department && (
+        <p className={styles.department}>{user.department}</p>
+      )}
+
+      {/* 編集ボタン（コールバックが渡されたときだけ表示） */}
+      {onClickEdit && (
+        <button onClick={handleEdit}>編集</button>
+      )}
+    </div>
+  );
+}
+
+export default UserCard;
+

@@ -1,0 +1,13 @@
+✅ 4-9　【ハンズオン④】第3章のUserCardに「お気に入り」機能を追加する
+
+
+
+// src/types/types.ts
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  department?: string;
+  isAdmin?: boolean;
+}

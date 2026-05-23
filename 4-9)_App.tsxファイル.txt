@@ -1,0 +1,11 @@
+✅ 4-7　useRef：再レンダリングを起こさない「参照」
+
+
+// src/App.tsx
+import SearchBox from "./components/SearchBox";
+
+function App() {
+  return <SearchBox />;
+}
+
+export default App;

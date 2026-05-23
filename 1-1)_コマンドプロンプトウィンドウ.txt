@@ -1,0 +1,25 @@
+Cドライブにdevフォルダがない場合は、作成してコマンドを実行してください
+
+コマンドプロンプト（cmd）ウィンドウは、ウィンドウの検索ボックスにcmdを入力するか、[Windowsキー+ R]ショートカットを押して実行ウィンドウを表示した後、cmdを入力してすばやく開くことができます。
+
+コマンドプロンプトウィンドウは背景色が黒です。
+
+
+
+
+C:\Users\abc123>  cd c:\dev
+
+c:\dev> npm create vite@latest my-react-app -- --template react-ts
+
+c:\dev>  cd my-react-app
+
+c:\dev\my-react-app>npm install
+
+c:\dev\my-react-app>npm run dev
+
+
+リフレッシュがスムーズでない場合は、npm run devコマンドを再実行してください。
+
+結果を表示するには、ブラウザを開き、アドレス入力ウィンドウに
+http://localhost:5173/
+と入力します。

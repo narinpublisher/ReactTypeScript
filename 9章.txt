@@ -1,0 +1,563 @@
+9-2　ESLint + Prettier：コードスタイルを自動で統一する  ~   9-5　【ハンズオン①】ログインフォームにUIテストを追加する
+     
+
+// 📁 src/components/EslintTest.tsx
+
+function EslintTest() {
+  // 未使用変数（error）
+  const unusedValue = 123;
+
+  // console.log（warn）
+  console.log("ESLint Test");
+
+  const message = "Hello ESLint";
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>ESLint Test Component</h2>
+
+      <p>{message}</p>
+    </div>
+  );
+}
+
+export default EslintTest;
+
+////////////////////////////////////
+
+
+// 📁 src/App.tsx
+
+import EslintTest from "./components/EslintTest";
+
+function App() {
+  return (
+    <div>
+      <EslintTest />
+    </div>
+  );
+}
+
+export default App;
+
+////////////////////////
+
+
+
+Visual Studio Code
+
+アプリ画面の左端にある垂直に配置されたアイコンのうち、四角形のアイコンの名前はExtensionsです。
+それをクリックしてください。
+そして
+ESLint
+を検索します。
+見つかったら、クリックしてインストールします。
+
+
+コマンドプロンプト（ターミナル）を開き、再起動します。
+
+c:\dev\my-react-app>npm run dev
+
+
+
+
+EslintTest.tsxを開きます。
+
+エラーコードがあるところに赤い波線が見えます。 
+const unusedValue = 123;
+このテキストの下に赤い波線が表示されます。
+
+ショートカット Ctrl + Shift + M をクリックすると
+下部に「Problems」パネルが開きます。
+そこには未使用の変数が表示されます。
+
+
++++++++++++++++++++++++++++++++++++
+
+
+
+⭐ Prettier が  保存時に自動整形する
+
+ソート前の状態です。
+コードを入力して保存しないでください。
+
+// 📁 src/components/PrettierTest.tsx
+
+function PrettierTest(){
+const message="Hello Prettier"
+
+return(
+<div>
+<h2>{message}</h2>
+<button>Click</button>
+</div>
+)
+}
+
+export default PrettierTest
+
+//////////////////////////////////
+
+
+
+📁 package.json ファイルを開きます
+
+c:\dev\my-react-app>  package.json
+
+
+{
+  "name": "my-react-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest"
+  },
+"dependencies": {
+  "@hookform/resolvers": "^5.2.2",
+  "axios": "^1.16.1",
+  "react": "^18.2.0",
+  "react-dom": "^18.2.0",
+  "react-hook-form": "^7.76.0",
+  "react-router-dom": "^7.15.1",
+  "zod": "^4.4.3",
+  "zustand": "^5.0.13"
+},
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.12.3",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "jsdom": "^29.1.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
+  }
+}
+
+
+
+テストファイルの生成
+
+// 📁 src/sample.test.ts
+
+import { describe, it, expect } from "vitest";
+
+describe("sample test", () => {
+  it("1 + 1 = 2", () => {
+    expect(1 + 1).toBe(2);
+  });
+
+  it("React", () => {
+    expect("React").toBe("React");
+  });
+
+  it("boolean", () => {
+    expect(true).toBe(true);
+  });
+});
+
+//////////////////////////////
+
+
+c:\dev\my-react-app>  vite.config.ts
+
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+
+//////////////////////////////
+
+
+//  📁 c:\dev\my-react-app\ vitest.config.ts
+
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.ts"],
+  },
+});
+
+////////////////////////////////
+
+
+コマンドプロンプトでテストします。
+
+c:\dev\my-react-app> npm run test
+
+コマンドプロンプトでエラーが発生した場合は、パッケージを再インストールしてみてください。
+
+c:\dev\my-react-app>rmdir /s /q node_modules
+c:\dev\my-react-app>del package-lock.json
+c:\dev\my-react-app>npm install
+c:\dev\my-react-app> npm run test
+
+
+✓ src/sample.test.ts
+✓ 1 + 1 = 2
+
+👉 👉この画面はテスト成功です。
+
+
+++++++++++++++++++++++++++++
+
+
+
+c:\dev\my-react-app>  package.json
+
+"scripts" 部分に "typecheck": "tsc --noEmit" を追加します。
+
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+
+
+
+
+端末で以下のコマンドを実行してみてください
+
+npm run typecheck
+npm run lint
+npm run test -- --run
+npm run build
+
+
+++++++++++++++++++++++++++
+
+
+9-6　【ハンズオン②】GitHub ActionsでCI/CDパイプラインを構築する
+
+
+✅ プロジェクト構造
+
+my-react-app/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── ci-setup-guide.md
+└── git-commands.sh
+
+
+
+1️⃣ .github/workflows/ci.yml
+
+👉 GitHub Actions 設定ファイルを作成する
+
+c:\dev\my-react-app>.github > workflows>  ci.yml
+
+name: CI
+
+# トリガー：mainブランチへのpush と PR作成時に実行
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest  # 実行環境（GitHub提供のUbuntuサーバー）
+
+    steps:
+      # ① リポジトリのコードをチェックアウト
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ② Node.jsのセットアップ
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"  # node_modulesをキャッシュして高速化
+
+      # ③ 依存パッケージのインストール
+      - name: Install dependencies
+        run: npm ci  # npm installより厳格・高速
+
+      # ④ TypeScript型チェック
+      - name: Type check
+        run: npm run typecheck
+
+      # ⑤ ESLintでLintチェック
+      - name: Lint
+        run: npm run lint
+
+      # ⑥ Vitestでテスト実行
+      - name: Test
+        run: npm run test -- --run  # watchモードなしで1回だけ実行
+
+      # ⑦ プロダクションビルドの確認
+      - name: Build
+        run: npm run build
+
+
+
+
+2️⃣ git-commands.sh
+
+gitでコミットしてGitHubにプッシュしてCIを実際に実行させるステップです
+
+Visual Studio Code >  Terminal >  New Terminal
+
+画面の下部にターミナルタブにパスが表示されます。
+プロジェクトフォルダにパスを移動する
+
+ブラウザウィンドウを開き、
+gitがインストールされていない場合
+https://git-scm.com/install/windowsから
+Git for Windows/x64 のインストール。を見つけてインストールします。
+
+PS C:\Users\YourComputer>  cd c:\dev\my-react-app
+PS C:\dev\my-react-app> git --version
+git version 2.54.0
+
+👉 Step 1 + Step 3 (教材 Git 命令 )
+
+以下のgitコマンドをターミナルに順番に入力して入力します
+
+# ローカルでGitを初期化してGitHubにpush
+git init
+git add .
+git commit -m "feat: initial commit"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+git push -u origin main
+
+
+# CI設定ファイルをコミットしてpush
+git add .github/
+git commit -m "ci: add GitHub Actions CI workflow"
+git push origin main
+
+
+3️⃣ ci-setup-guide.md
+
+👉 교재 Step 3 “GitHub上での確認手順” 
+
+# 9-6 GitHub Actions CI/CD パイプライン構築
+
+GitHubにpushするたびに自動でLint・型チェック・テスト・ビルドを実行するCIパイプラインを構築する。
+
+---
+
+## ▶ Step 1 GitHubリポジトリ準備
+
+（省略：gitコマンドは git-commands.sh に記載）
+
+---
+
+## ▶ Step 2 GitHub Actions設定
+
+`.github/workflows/ci.yml` を作成する
+
+---
+
+## ▶ Step 3 CI動作確認
+
+```bash
+git add .github/
+git commit -m "ci: add GitHub Actions CI workflow"
+git push origin main
+
+
+
+GitHubリポジトリページを開く
+「Actions」タブをクリック
+「CI」ワークフローが表示されているか確認
+実行中のワークフローをクリック
+各Step（Type check / Lint / Test / Build）を確認
+すべて緑チェックなら成功
+エラー時は赤Xをクリックしてログ確認
+
+
+例）
+
+https://github.com/narinpublisher/my-react-app
+自分のFitHubアドレスにアクセスすると、gitにアップロードされたファイルが表示されたら完了です。
+
+Webサイトの上部にある[アクション]タブをクリックすると、workflow runの内容が表示されます。
+https://github.com/narinpublisher/my-react-app/actions
+
+
++++++++++++++++++++++++++++++++++++++++++
+
+▶  Step 4　PRを作ってCIをより活用する
+
+🚀 サンプルファイルの設定
+
+
+📁 ブランチの作成
+git checkout -b feature/add-test
+
+📁 サンプルファイル(修正対象)
+
+// 📄 src/App.tsx
+
+function App() {
+  return (
+    <div>
+      <h1>CI Test Mode</h1>
+    </div>
+  );
+}
+
+export default App;
+
+////////////////////////////
+
+
+  // 📄 src/hooks/useFetc.ts
+
+// 📁 src/hooks/useFetch.ts
+
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+type FetchState<T> = {
+  data: T | null;
+  isLoading: boolean;
+  error: string | null;
+};
+
+function useFetch<T>(url: string): FetchState<T> {
+  const [state, setState] = useState<FetchState<T>>({
+    data: null,
+    isLoading: true,
+    error: null,
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchData = async () => {
+      try {
+        setState(prev => ({
+          ...prev,
+          isLoading: true,
+          error: null,
+        }));
+
+        const res = await axios.get<T>(url);
+
+        if (isMounted) {
+          setState({
+            data: res.data,
+            isLoading: false,
+            error: null,
+          });
+        }
+      } catch {
+        if (isMounted) {
+          setState({
+            data: null,
+            isLoading: false,
+            error: "データの取得に失敗しました。",
+          });
+        }
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [url]);
+
+  return state;
+}
+
+export default useFetch;
+
+///////////////////////////////////
+
+
+
+📌変更後のコミット
+
+git add .
+git commit -m "test: verify CI on PR"
+git push origin feature/add-test
+
+
+🌐 GitHubでPRを作成する方法
+
+1️⃣ ストレージ接続
+👉 https://github.com/your id/my-react-app
+
+
+2️⃣ PRボタン
+プッシュ後に自動的に浮かぶ：
+👉 “Compare & pull request”をクリック
+
+
+3️⃣PRコンテンツ
+base: main
+compare: feature/add-test
+
+
+🧠 CIがPRで意味するもの
+
+👉この構造は重要です：
+feature branch push
+ ↓
+プルリクエストの生成
+ ↓
+GitHub Actionsの自動実行
+ ↓
+CI結果→PRに表示
+
+
+
+💡教材のコア説明のまとめ
+
+✔ PR前に自動検査
+✔Lint / Test / Buildの失敗をブロック
+✔merge前の品質保証
+✔チーム開発安全装置
+
+
+🎯コア一行
+👉** “PR = CI
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,35 @@
+▶  childrenProps：コンポーネントの「中身」を外から渡す
+
+// c: > dev > my-react-app > src >App.tsx
+// childrenを使ったCardコンポーネント
+
+import { ReactNode } from "react";
+
+interface CardProps {
+  title:    string;
+  children: ReactNode;   // ← 子要素の型はReactNode
+}
+
+function Card({ title, children }: CardProps) {
+  return (
+    <div className="card">
+      <h2 className="card-title">{title}</h2>
+      <div className="card-body">
+        {children}    {/* ← ここに子要素が入る */}
+      </div>
+    </div>
+  );
+}
+
+// 使う側：タグの中に何でも書ける
+function App() {
+  return (
+    <Card title="User Information">
+      <p>Name: Taro Tanaka</p>
+      <p>Email: tanaka@example.com</p>
+      <button>Edit</button>
+    </Card>
+  );
+}
+
+export default App;

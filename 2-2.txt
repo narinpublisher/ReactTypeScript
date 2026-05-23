@@ -1,0 +1,13 @@
+2-2　基本の型：Javaの型をTypeScriptに翻訳する
+
+//  📁 c:\de\my-react-app\src\App.tsx
+
+// TypeScript：型推論の例
+const name    = "Alice";   // → TypeScriptが自動的に string と推論する
+const age     = 28;      // → number と推論
+const isAdmin = true;    // → boolean と推論
+
+// 型注釈を明示するケース：関数の引数・戻り値、複雑なオブジェクト
+function greet(name: string): string {
+  return `こんにちは、${name}さん`;
+}

@@ -1,0 +1,24 @@
+✅ 4-9　【ハンズオン④】第3章のUserCardに「お気に入り」機能を追加する
+
+
+// src/App.tsx
+import UserCard from "./components/UserCard";
+
+function App() {
+
+  const user = {
+    id: 1,
+    name: "田中 太郎",
+    email: "tanaka@example.com",
+    department: "開発部",
+    isAdmin: true,
+  };
+
+  return (
+    <div>
+      <UserCard user={user} />
+    </div>
+  );
+}
+
+export default App;

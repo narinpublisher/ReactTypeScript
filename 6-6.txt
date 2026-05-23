@@ -1,0 +1,202 @@
+✅ 6-9　認証ガード：未ログインユーザーをリダイレクトする
+
+
+🌸今回作成するファイル
+
+src/
+ ├─ components/
+ │    └─ AuthGuard.tsx
+ │
+ ├─ pages/
+ │    ├─ Login.tsx
+ │    └─ Register.tsx
+ │
+ └─ App.tsx
+
+
+🌸 1) AuthGuard.tsxの作成
+
+// 📁 src/components/AuthGuard.tsx
+
+import {
+  Navigate,
+  Outlet,
+} from "react-router-dom";
+
+// 認証確認
+function isAuthenticated(): boolean {
+
+  return (
+    localStorage.getItem("token")
+    !== null
+  );
+}
+
+// 認証ガード
+function AuthGuard() {
+
+  // 未ログイン
+  if (!isAuthenticated()) {
+
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
+  }
+
+  // ログイン済み
+  return <Outlet />;
+}
+
+export default AuthGuard;
+
+///////////////////////////////
+
+
+🌸 2) Login.tsxの作成
+
+
+// 📁 src/pages/Login.tsx
+
+function Login() {
+
+  return (
+    <div
+      style={{
+        padding: "40px",
+        textAlign: "center",
+      }}
+    >
+      <h1>ログインページ</h1>
+
+      <p>
+        ログインしてください
+      </p>
+    </div>
+  );
+}
+
+export default Login;
+
+////////////////////////////
+
+
+🌸 3) Register.tsxの作成
+
+// 📁 src/pages/Register.tsx
+
+function Register() {
+
+  return (
+    <div
+      style={{
+        padding: "40px",
+        textAlign: "center",
+      }}
+    >
+      <h1>会員登録ページ</h1>
+    </div>
+  );
+}
+
+export default Register;
+
+////////////////////////////
+
+
+🌸 4) App.tsxの修正
+
+// 📁 src/App.tsx
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+
+import AuthGuard from "./components/AuthGuard";
+
+import PostList from "./pages/PostList";
+import PostDetail from "./pages/PostDetail";
+import CreatePost from "./pages/CreatePost";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+import NotFound from "./pages/NotFound";
+
+function App() {
+
+  return (
+    <BrowserRouter>
+
+      <Routes>
+
+        {/* 認証不要 */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+        {/* 認証必要 */}
+        <Route element={<AuthGuard />}>
+
+          <Route element={<MainLayout />}>
+
+            <Route
+              path="/"
+              element={<PostList />}
+            />
+
+            <Route
+              path="/posts"
+              element={<PostList />}
+            />
+
+            <Route
+              path="/posts/:id"
+              element={<PostDetail />}
+            />
+
+            <Route
+              path="/posts/new"
+              element={<CreatePost />}
+            />
+
+          </Route>
+
+        </Route>
+
+        {/* 404 */}
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
+
+      </Routes>
+
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+///////////////////////////
+
+
+✅実行
+
+コマンドプロンプト
+
+c:\dev\my-react-app>npm run dev
+
+

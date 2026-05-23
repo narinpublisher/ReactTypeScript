@@ -1,0 +1,23 @@
+▶  ② classNameとhtmlFor：HTMLと違う属性名
+
+
+
+// c: > dev > my-react-app > src >App.tsx
+
+const name    = "Alice";
+const age     = 28;
+const isAdmin = true;
+
+function Profile() {
+  return (
+    <div className="container">
+      <label htmlFor="email">
+        email
+      </label>
+    </div>
+    // class → className
+    // for   → htmlFor
+  );
+}
+
+export default Profile;

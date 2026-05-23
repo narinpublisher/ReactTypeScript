@@ -1,0 +1,42 @@
+
+2-7　【ハンズオン】APIレスポンスの型定義ファイルを書く
+
+//  📁 c:\de\my-react-app\src\ types\types.ts
+// ── ユーザー型
+
+export interface Address {
+  street: string;
+  suite:  string;
+  city:   string;
+  zipcode:string;
+}
+
+export interface User {
+  id:       number;
+  name:     string;
+  username: string;
+  email:    string;
+  address:  Address;
+  phone?:   string;   // 省略可能プロパティ
+  website?: string;   // 省略可能プロパティ
+}
+
+// ── 投稿型
+export interface Post {
+  id:     number;
+  userId: number;
+  title:  string;
+  body:   string;
+}
+
+// ── 汎用APIレスポンス型（ジェネリクスで再利用）
+export interface ApiResponse<T> {
+  data:      T;
+  status:    number;
+  message:   string;
+  timestamp: string;
+}
+
+// ── union型：ローディング状態 
+export type LoadingState = "idle" | "loading" | "success" | "error";
+

@@ -1,0 +1,53 @@
+✅  3-6　【ハンズオン】UserCardコンポーネントを設計・実装する
+
+
+// C: > dev > my-react-app > src >App.tsx
+
+import UserCard from "./components/UserCard";
+import type { User } from "./types/types";
+
+// サンプルデータ
+const users: User[] = [
+  {
+    id: 1, name: "田中 太郎", username: "tanaka",
+    email: "tanaka@example.com",
+    department: "エンジニアリング部",
+    isAdmin: true,
+    address: { city: "東京都" },
+  },
+  {
+    id: 2, name: "鈴木 花子", username: "suzuki",
+    email: "suzuki@example.com",
+    address: { city: "大阪府" },
+    // department と isAdmin は省略可能なので書かなくてよい
+  },
+  {
+    id: 3, name: "佐藤 次郎", username: "sato",
+    email: "sato@example.com",
+    department: "デザイン部",
+    address: { city: "愛知県" },
+  },
+];
+
+function App() {
+  const handleEdit = (userId: number) => {
+    alert(`ユーザーID: ${userId} を編集します`);
+  };
+
+  return (
+    <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
+      <h1>ユーザー一覧</h1>
+      {users.map((user) => (
+        <UserCard
+          key={user.id}
+          user={user}
+          isHighlighted={!!user.isAdmin}
+          onClickEdit={handleEdit}
+        />
+      ))}
+    </div>
+  );
+}
+
+export default App;
+

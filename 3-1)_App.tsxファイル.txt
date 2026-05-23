@@ -1,0 +1,19 @@
+✅3-1　コンポーネントとは何か：Javaのクラスと対比する
+
+
+// c: > dev > my-react-app > src > App.tsx
+// 使う側（App.tsx）
+
+import Hello from "./components/Hello";
+
+function App() {
+  return (
+    <div>
+      <Hello />   {/* HTMLタグのように呼び出せる */}
+      <Hello />   {/* 何度でも再利用できる */}
+      <Hello />
+    </div>
+  );
+}
+
+export default App; 

@@ -1,0 +1,306 @@
+✅6-3　基本的なルーティングを実装する
+
+
+🌸 1) 設置
+
+コマンドプロンプト：
+
+c:\dev\my-react-app>npm install react-router-dom
+
+
+🌸 2) ファイル構造
+
+src/
+ ├─ pages/
+ │    ├─ PostList.tsx
+ │    ├─ PostDetail.tsx
+ │    ├─ CreatePost.tsx
+ │    └─ NotFound.tsx
+ │
+ ├─ components/
+ │    └─ Navigation.tsx
+ │
+ └─ App.tsx
+
+
+
+🌸 3) ページファイルの作成
+
+
+// 📁 src/pages/PostList.tsx
+
+export default function PostList() {
+  return (
+    <div style={{ padding: "24px" }}>
+      <h1>投稿一覧ページ</h1>
+      <p>投稿一覧を表示しています。</p>
+    </div>
+  );
+}
+
+///////////////////////////////////////////
+
+
+// 📁 src/pages/PostDetail.tsx
+
+export default function PostDetail() {
+  return (
+    <div style={{ padding: "24px" }}>
+      <h1>投稿詳細ページ</h1>
+      <p>投稿IDの詳細です。</p>
+    </div>
+  );
+}
+
+////////////////////////////////////////
+
+// 📁 src/pages/CreatePost.tsx
+
+export default function CreatePost() {
+  return (
+    <div style={{ padding: "24px" }}>
+      <h1>新規投稿ページ</h1>
+      <p>投稿フォームです。</p>
+    </div>
+  );
+}
+
+
+///////////////////////////////////
+
+// 📁 src/pages/NotFound.tsx
+
+export default function NotFound() {
+  return (
+    <div style={{ padding: "24px" }}>
+      <h1>404 Not Found</h1>
+    </div>
+  );
+}
+
+///////////////////////////////////
+
+
+✅ 4) Navigation コンポーネント
+
+
+// 📁 src/components/Navigation.tsx
+
+import { NavLink } from "react-router-dom";
+
+function Navigation() {
+  return (
+    <nav
+      style={{
+        display: "flex",
+        gap: "16px",
+        padding: "16px",
+        borderBottom: "1px solid #d0dde8",
+      }}
+    >
+      <NavLink
+        to="/posts"
+        style={({ isActive }) => ({
+          fontWeight: isActive ? "bold" : "normal",
+          color: isActive ? "#2E75B6" : "#404040",
+          textDecoration: "none",
+        })}
+      >
+        投稿一覧
+      </NavLink>
+
+      <NavLink
+        to="/posts/new"
+        style={({ isActive }) => ({
+          fontWeight: isActive ? "bold" : "normal",
+          color: isActive ? "#2E75B6" : "#404040",
+          textDecoration: "none",
+        })}
+      >
+        新規作成
+      </NavLink>
+    </nav>
+  );
+}
+
+export default Navigation;
+
+/////////////////////////////////
+
+
+✅ 5) App.tsx
+
+// 📁 src/App.tsx
+
+// 📁 src/App.tsx
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import Navigation from "./components/Navigation";
+
+import PostList from "./pages/PostList";
+import PostDetail from "./pages/PostDetail";
+import CreatePost from "./pages/CreatePost";
+import NotFound from "./pages/NotFound";
+
+function App() {
+  return (
+    <BrowserRouter>
+
+      <Navigation />
+
+      <Routes>
+        <Route path="/" element={<PostList />} />
+
+        <Route
+          path="/posts"
+          element={<PostList />}
+        />
+
+        <Route
+          path="/posts/new"
+          element={<CreatePost />}
+        />
+
+        <Route
+          path="/posts/:id"
+          element={<PostDetail />}
+        />
+
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
+      </Routes>
+
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+///////////////////////////////////
+
+
+✅ 5) App.tsx
+
+
+// 📁 src/App.tsx
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import Navigation from "./components/Navigation";
+
+import PostList from "./pages/PostList";
+import PostDetail from "./pages/PostDetail";
+import CreatePost from "./pages/CreatePost";
+import NotFound from "./pages/NotFound";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Navigation />
+
+      <Routes>
+        <Route path="/" element={<PostList />} />
+
+        <Route
+          path="/posts"
+          element={<PostList />}
+        />
+
+        <Route
+          path="/posts/new"
+          element={<CreatePost />}
+        />
+
+        <Route
+          path="/posts/:id"
+          element={<PostDetail />}
+        />
+
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+/////////////////////////////
+
+
+
+✅実行
+
+コマンドプロンプト
+
+c:\dev\my-react-app>  npm run dev
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

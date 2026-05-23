@@ -1,0 +1,18 @@
+✅ 5-4　3状態UIパターン：ローディング・エラー・成功を管理する
+
+
+// src/App.tsx
+
+import { useEffect } from "react";
+import axios from "axios";
+
+export default function App() {
+  useEffect(() => {
+    console.log("USEEFFECT RUN");
+
+    axios.get("https://jsonplaceholder.typicode.com/posts/1")
+      .then(res => console.log("SUCCESS:", res.data));
+  }, []);
+
+  return <h1>axios test</h1>;
+}

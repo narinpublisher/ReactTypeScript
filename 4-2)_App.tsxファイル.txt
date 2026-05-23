@@ -1,0 +1,16 @@
+✅4-3　【ハンズオン①】カウンターアプリ
+
+
+// C: > dev > my-react-app > src > App.tsx
+
+import Counter from "./components/Counter";
+
+function App() {
+  return (
+    <div>
+      <Counter />
+    </div>
+  );
+}
+
+export default App;

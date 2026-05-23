@@ -1,0 +1,316 @@
+✅6-6　ネストRouteとOutlet：共通レイアウトを実装する
+
+
+🌸今回作成するファイル
+
+src/
+ ├─ layouts/
+ │    └─ MainLayout.tsx
+ │
+ ├─ pages/
+ │    ├─ PostList.tsx
+ │    ├─ PostDetail.tsx
+ │    ├─ CreatePost.tsx
+ │    └─ NotFound.tsx
+ │
+ └─ App.tsx
+
+
+
+🌸 1) layouts フォルダの作成
+
+📁作成
+
+src/layouts
+
+
+
+🌸 2) MainLayout.tsxの作成
+
+// 📁 src/layouts/MainLayout.tsx
+
+import {
+  Outlet,
+  NavLink,
+} from "react-router-dom";
+
+function MainLayout() {
+  return (
+    <div>
+
+      {/* ヘッダー */}
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 24px",
+          height: "56px",
+          background: "#1F3864",
+          color: "#fff",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "18px",
+            fontWeight: "bold",
+          }}
+        >
+          PostApp
+        </span>
+
+        <nav
+          style={{
+            display: "flex",
+            gap: "24px",
+          }}
+        >
+          <NavLink
+            to="/posts"
+            style={navStyle}
+          >
+            投稿一覧
+          </NavLink>
+
+          <NavLink
+            to="/posts/new"
+            style={navStyle}
+          >
+            新規作成
+          </NavLink>
+        </nav>
+      </header>
+
+      {/* メインエリア */}
+      <main
+        style={{
+          minHeight: "calc(100vh - 56px)",
+          background: "#f5f7fa",
+          padding: "24px",
+        }}
+      >
+        <Outlet />
+      </main>
+
+    </div>
+  );
+}
+
+const navStyle = ({
+  isActive,
+}: {
+  isActive: boolean;
+}) => ({
+  color: isActive
+    ? "#D6E8F7"
+    : "#ffffff",
+
+  fontWeight: isActive
+    ? "bold"
+    : "normal",
+
+  textDecoration: "none",
+});
+
+export default MainLayout;
+
+//////////////////////////////////////
+
+
+🌸 3) 単純な PostList.tsx
+
+// 📁 src/pages/PostList.tsx
+
+function PostList() {
+  return (
+    <div>
+      <h1>投稿一覧ページ</h1>
+      <p>投稿一覧を表示しています。</p>
+    </div>
+  );
+}
+
+export default PostList;
+
+//////////////////////////////////////
+
+
+🌸 4) 単純な CreatePost.tsx
+
+// 📁 src/pages/CreatePost.tsx
+
+function CreatePost() {
+  return (
+    <div>
+      <h1>新規投稿ページ</h1>
+      <p>投稿フォームを表示しています。</p>
+    </div>
+  );
+}
+
+export default CreatePost;
+
+//////////////////////////////////////
+
+
+🌸 5) 単純な NotFound.tsx
+
+// 📁 src/pages/NotFound.tsx
+
+function NotFound() {
+  return (
+    <h1>404 Not Found</h1>
+  );
+}
+
+export default NotFound;
+
+//////////////////////////////////////
+
+
+🌸 6) App.tsxの交換
+
+// 📁 src/App.tsx
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+
+import PostList from "./pages/PostList";
+import PostDetail from "./pages/PostDetail";
+import CreatePost from "./pages/CreatePost";
+import NotFound from "./pages/NotFound";
+
+function App() {
+  return (
+    <BrowserRouter>
+
+      <Routes>
+
+        {/* 親Route */}
+        <Route element={<MainLayout />}>
+
+          <Route
+            path="/"
+            element={<PostList />}
+          />
+
+          <Route
+            path="/posts"
+            element={<PostList />}
+          />
+
+          <Route
+            path="/posts/:id"
+            element={<PostDetail />}
+          />
+
+          <Route
+            path="/posts/new"
+            element={<CreatePost />}
+          />
+
+        </Route>
+
+        {/* 404 */}
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
+
+      </Routes>
+
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+//////////////////////////////////////
+
+
+🌸実行
+
+コマンドプロンプト
+
+c:\dev\my-react-app>npm run dev
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

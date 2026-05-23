@@ -1,0 +1,22 @@
+✅3-2　JSX/TSXの書き方：HTMLとJavaScriptの融合
+
+
+// c: > dev > my-react-app > src > App.tsx
+// {} でJS式を埋め込む
+
+const name    = "Alice";
+const age     = 28;
+const isAdmin = true;
+
+function Profile() {
+  return (
+    <div>
+      <h1>{name}'s Profile</h1>      {/* 変数 */}
+      <p>Age: {age} years old</p>    {/* 変数 */}
+      <p>Administrator: {isAdmin ? "Yes" : "No"}</p>  {/* 三項演算子 */}
+      <p>Next year: {age + 1} years old</p>           {/* 計算式 */}
+    </div>
+  );
+}
+
+export default Profile;

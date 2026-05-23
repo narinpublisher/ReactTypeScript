@@ -1,0 +1,10 @@
+✅ 5-4　3状態UIパターン：ローディング・エラー・成功を管理する
+
+
+
+
+C:\Users\abc123>cd c:\dev\my-react-app
+
+c:\dev\my-react-app>npm install axios
+
+c:\dev\my-react-app>npm run dev

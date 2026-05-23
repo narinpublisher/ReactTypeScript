@@ -1,0 +1,11 @@
+✅3-1　コンポーネントとは何か：Javaのクラスと対比する
+
+// c: > dev > my-react-app > src > components > Hello.tsx
+// 最もシンプルなコンポーネント
+// → JSXを返す関数、それがコンポーネントのすべて
+
+function Hello() {
+  return <h1>こんにちは！</h1>;
+}
+
+export default Hello;

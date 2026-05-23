@@ -1,0 +1,1379 @@
+📌第10章のコア学習目標
+
+学習用コード
+        ↓
+実務レベルSPA
+        ↓
+公開URL付きポートフォリオ
+
+
+
+ ✅ フォルダ構造
+
+📁 src/
+├── components/
+├── hooks/
+├── layouts/
+├── mocks/
+├── pages/
+├── schemas/
+├── stores/
+├── types/
+├── lib/
+└── test/
+
+
+
+
+
+// 📁 src/types/types.ts
+
+export type Priority = "high" | "medium" | "low";
+
+export type TaskStatus = "pending" | "completed";
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string;
+  priority: Priority;
+  status: TaskStatus;
+  dueDate: string | null;
+  createdAt: string;
+  userId: string;
+}
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  username: string;
+}
+
+export interface LoginInput {
+  username: string;
+  password: string;
+}
+
+/////////////////////////////
+
+
+
+// 📁 src/lib/api.ts
+
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "/",
+});
+
+export default api;
+
+/////////////////////
+
+
+ ✅ TaskCard
+
+// 📁 src/components/TaskCard.tsx
+
+import { Task } from '../types/types';
+
+interface TaskCardProps {
+  task:     Task;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onClick:  (id: string) => void;
+}
+
+const priorityConfig = {
+  high:   { label: '高', cls: 'bg-red-100 text-red-700 border-red-200' },
+  medium: { label: '中', cls: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
+  low:    { label: '低', cls: 'bg-green-100 text-green-700 border-green-200' },
+};
+
+function TaskCard({ task, onToggle, onDelete, onClick }: TaskCardProps) {
+  const priority  = priorityConfig[task.priority];
+  const isOverdue = task.dueDate
+    && task.status === 'pending'
+    && new Date(task.dueDate) < new Date();
+
+  return (
+    <div
+      className={`p-4 rounded-xl border cursor-pointer transition-shadow hover:shadow-md
+        ${task.status === 'completed' ? 'bg-gray-50 opacity-70' : 'bg-white'}`}
+      onClick={() => onClick(task.id)}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <input type="checkbox"
+            checked={task.status === 'completed'}
+            onChange={(e) => { e.stopPropagation(); onToggle(task.id); }}
+            className="w-5 h-5 cursor-pointer flex-shrink-0"
+          />
+          <div className="min-w-0">
+            <h3 className={`font-semibold truncate
+              ${task.status === 'completed' ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+              {task.title}
+            </h3>
+            {task.description && (
+              <p className="text-sm text-gray-500 mt-1 truncate">{task.description}</p>
+            )}
+          </div>
+        </div>
+        <button onClick={(e) => { e.stopPropagation(); onDelete(task.id); }}
+          className="text-gray-400 hover:text-red-500 transition-colors flex-shrink-0">
+          x
+        </button>
+      </div>
+      <div className="flex items-center gap-2 mt-3">
+        <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${priority.cls}`}>
+          {priority.label}
+        </span>
+        {task.dueDate && (
+          <span className={`text-xs ${isOverdue ? "text-red-500 font-bold" : "text-gray-400"}`}>
+            {isOverdue ? '期限切れ: ' : '期限: '}
+            {new Date(task.dueDate).toLocaleDateString('ja-JP')}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+export default TaskCard;
+
+///////////////////////////////
+
+
+5️⃣Zustand Storeの作成
+
+// 📁 src/stores/taskStore.ts
+
+import { create } from 'zustand';
+import api        from '../lib/api';
+import { Task }   from '../types/types';
+
+interface TaskState   { tasks: Task[]; isLoading: boolean; error: string | null; }
+interface TaskActions {
+  fetchTasks:  () => Promise<void>;
+  createTask:  (data: Omit<Task, "id"|"createdAt"|"userId">) => Promise<void>;
+  toggleTask:  (id: string) => Promise<void>;
+  deleteTask:  (id: string) => Promise<void>;
+}
+
+const useTaskStore = create<TaskState & TaskActions>((set, get) => ({
+  tasks: [], isLoading: false, error: null,
+
+  fetchTasks: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await api.get<{ data: Task[] }>('/api/tasks');
+      set({ tasks: res.data.data, isLoading: false });
+    } catch {
+      set({ error: 'タスクの取得に失敗しました', isLoading: false });
+    }
+  },
+
+  createTask: async (data) => {
+    const res = await api.post<{ data: Task }>('/api/tasks', data);
+    set({ tasks: [...get().tasks, res.data.data] });
+  },
+
+  // オプティミスティックUI更新：API応答を待たずに先にUIを更新する
+  toggleTask: async (id) => {
+    const task = get().tasks.find(t => t.id === id);
+    if (!task) return;
+    const newStatus = task.status === 'completed' ? 'pending' : 'completed';
+    set({ tasks: get().tasks.map(t => t.id === id ? { ...t, status: newStatus } : t) });
+    try {
+      await api.patch(`/api/tasks/${id}`, { status: newStatus });
+    } catch {
+      set({ tasks: get().tasks.map(t => t.id === id ? task : t) }); // 失敗したら元に戻す
+    }
+  },
+
+  deleteTask: async (id) => {
+    await api.delete(`/api/tasks/${id}`);
+    set({ tasks: get().tasks.filter(t => t.id !== id) });
+  },
+}));
+export default useTaskStore;
+
+///////////////////////////////////
+
+
+6️⃣ App.tsx
+
+// 📁 src/App.tsx
+
+// src/App.tsx
+
+import TaskCard from "./components/TaskCard";
+import { Task } from "./types/types";
+
+const sampleTasks: Task[] = [
+  {
+    id: "1",
+    title: "Reactのコンポーネントを設計する",
+    description: "UserCardとTaskCardの設計をする",
+    priority: "high",
+    status: "pending",
+    dueDate: "2025-12-31",
+    createdAt: new Date().toISOString(),
+    userId: "1",
+  },
+  {
+    id: "2",
+    title: "TypeScriptの型定義を整理する",
+    description: "src/types/types.ts を整理する",
+    priority: "medium",
+    status: "completed",
+    dueDate: null,
+    createdAt: new Date().toISOString(),
+    userId: "1",
+  },
+];
+
+function App() {
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="text-3xl font-bold mb-6">TaskFlow</h1>
+
+      <div className="space-y-4 max-w-2xl">
+        {sampleTasks.map((task) => (
+          <TaskCard
+            key={task.id}
+            task={task}
+            onToggle={(id) => console.log("toggle", id)}
+            onDelete={(id) => console.log("delete", id)}
+            onClick={(id) => console.log("detail", id)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default App;
+
+///////////////////////
+++++++++++++++++++++++
+
+
+
+10-5　主要ページの実装
+
+📌今回のステップコア
+
+TaskCardシングルUI
+ ↓
+TaskList ページ化
+ ↓
+フィルタ機能
+ ↓
+完了数を表示
+ ↓
+新規登録ボタン
+
+
+1️⃣ファイルの作成
+
+// 📁 src/pages/TaskList.tsx
+
+// 📁 src/pages/TaskList.tsx
+
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+
+import TaskCard from "../components/TaskCard";
+import useTaskStore from "../stores/taskStore";
+
+import type { Priority } from "../types/types";
+
+type FilterStatus = "all" | "pending" | "completed";
+type FilterPriority = "all" | Priority;
+
+function TaskList() {
+  const {
+    tasks,
+    isLoading,
+    error,
+    fetchTasks,
+    toggleTask,
+    deleteTask,
+  } = useTaskStore();
+
+  const [statusFilter, setStatusFilter] =
+    useState<FilterStatus>("all");
+
+  const [priorityFilter, setPriorityFilter] =
+    useState<FilterPriority>("all");
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const filtered = tasks.filter((task) => {
+    const matchStatus =
+      statusFilter === "all" ||
+      task.status === statusFilter;
+
+    const matchPriority =
+      priorityFilter === "all" ||
+      task.priority === priorityFilter;
+
+    return matchStatus && matchPriority;
+  });
+
+  const completedCount =
+    tasks.filter((t) => t.status === "completed").length;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 text-center text-red-500">
+        {error}
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto p-4 sm:p-6">
+
+      {/* 헤더 */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-primary-700">
+            タスク一覧
+          </h1>
+
+          <p className="text-sm text-gray-500 mt-1">
+            {completedCount} / {tasks.length} 件完了
+          </p>
+        </div>
+
+        <Link
+          to="/tasks/new"
+          className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-700"
+        >
+          + 新規タスク
+        </Link>
+      </div>
+
+      {/* 상태 필터 */}
+      <div className="flex gap-2 mb-3 flex-wrap">
+        <button
+          onClick={() => setStatusFilter("all")}
+          className="px-3 py-1 border rounded"
+        >
+          全て
+        </button>
+
+        <button
+          onClick={() => setStatusFilter("pending")}
+          className="px-3 py-1 border rounded"
+        >
+          未完了
+        </button>
+
+        <button
+          onClick={() => setStatusFilter("completed")}
+          className="px-3 py-1 border rounded"
+        >
+          完了
+        </button>
+      </div>
+
+      {/* 우선순위 필터 */}
+      <div className="flex gap-2 mb-6 flex-wrap">
+        <button
+          onClick={() => setPriorityFilter("all")}
+          className="px-3 py-1 border rounded"
+        >
+          全優先度
+        </button>
+
+        <button
+          onClick={() => setPriorityFilter("high")}
+          className="px-3 py-1 border rounded"
+        >
+          高
+        </button>
+
+        <button
+          onClick={() => setPriorityFilter("medium")}
+          className="px-3 py-1 border rounded"
+        >
+          中
+        </button>
+
+        <button
+          onClick={() => setPriorityFilter("low")}
+          className="px-3 py-1 border rounded"
+        >
+          低
+        </button>
+      </div>
+
+      {/* TaskCard 목록 */}
+      <div className="space-y-3">
+        {filtered.map((task) => (
+          <TaskCard
+            key={task.id}
+            task={task}
+            onToggle={toggleTask}
+            onDelete={deleteTask}
+            onClick={(id) => {
+              window.location.href = `/tasks/${id}`;
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default TaskList;
+
+//////////////////////////
+
+
+
+
+10-5　TaskListページ（タスク一覧）学習用ファイル構成
+
+📁ファイルの設定
+
+src/
+├─ components/
+│  └─ TaskCard.tsx
+├─ pages/
+│  └─ TaskList.tsx
+├─ stores/
+│  └─ taskStore.ts
+├─ types/
+│  └─ types.ts
+├─ App.tsx
+└─ main.tsx
+
+
+
+// 📄 src/types/types.ts
+
+export type Priority = 'low' | 'medium' | 'high';
+
+export type TaskStatus = 'pending' | 'completed';
+
+export interface Task {
+  id: number;
+  title: string;
+  description: string;
+  priority: Priority;
+  status: TaskStatus;
+}
+
+////////////////////
+
+
+// 📄 src/stores/taskStore.ts
+
+import { create } from 'zustand';
+import type { Task } from '../types/types';
+
+interface TaskStore {
+  tasks: Task[];
+  isLoading: boolean;
+  error: string | null;
+
+  fetchTasks: () => void;
+  toggleTask: (id: number) => void;
+  deleteTask: (id: number) => void;
+}
+
+const useTaskStore = create<TaskStore>((set) => ({
+  tasks: [],
+  isLoading: false,
+  error: null,
+
+  fetchTasks: () => {
+    set({ isLoading: true });
+
+    setTimeout(() => {
+      set({
+        tasks: [
+          {
+            id: 1,
+            title: 'React復習',
+            description: 'Hooksを学習する',
+            priority: 'high',
+            status: 'pending',
+          },
+          {
+            id: 2,
+            title: 'TypeScript学習',
+            description: '型定義を理解する',
+            priority: 'medium',
+            status: 'completed',
+          },
+          {
+            id: 3,
+            title: 'TailwindCSS練習',
+            description: 'レイアウトを作る',
+            priority: 'low',
+            status: 'pending',
+          },
+        ],
+        isLoading: false,
+      });
+    }, 500);
+  },
+
+  toggleTask: (id) =>
+    set((state) => ({
+      tasks: state.tasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              status:
+                task.status === 'pending'
+                  ? 'completed'
+                  : 'pending',
+            }
+          : task
+      ),
+    })),
+
+  deleteTask: (id) =>
+    set((state) => ({
+      tasks: state.tasks.filter((task) => task.id !== id),
+    })),
+}));
+
+export default useTaskStore;
+
+/////////////////////////
+
+
+// 📄 src/components/TaskCard.tsx
+
+import type { Task } from '../types/types';
+
+interface Props {
+  task: Task;
+  onToggle: (id: number) => void;
+  onDelete: (id: number) => void;
+  onClick: (id: number) => void;
+}
+
+function TaskCard({ task, onToggle, onDelete, onClick }: Props) {
+  return (
+    <div
+      className="border rounded-lg p-4 shadow bg-white cursor-pointer"
+      onClick={() => onClick(task.id)}
+    >
+      <div className="flex justify-between items-center">
+        <h2 className="font-bold text-lg">{task.title}</h2>
+
+        <span className="text-sm text-gray-500">
+          {task.priority}
+        </span>
+      </div>
+
+      <p className="text-gray-600 mt-2">
+        {task.description}
+      </p>
+
+      <div className="flex gap-2 mt-4">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle(task.id);
+          }}
+          className="px-3 py-1 bg-green-500 text-white rounded"
+        >
+          完了切替
+        </button>
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(task.id);
+          }}
+          className="px-3 py-1 bg-red-500 text-white rounded"
+        >
+          削除
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default TaskCard;
+
+/////////////////////
+
+
+// 📄 src/pages/TaskList.tsx
+
+import { useEffect, useState } from 'react';
+import type { Priority } from '../types/types';
+
+import useTaskStore from '../stores/taskStore';
+import TaskCard from '../components/TaskCard';
+import { Priority } from '../types/types';
+
+type FilterStatus = 'all' | 'pending' | 'completed';
+type FilterPriority = 'all' | Priority;
+
+function TaskList() {
+  const {
+    tasks,
+    isLoading,
+    error,
+    fetchTasks,
+    toggleTask,
+    deleteTask,
+  } = useTaskStore();
+
+  const [statusFilter, setStatusFilter] =
+    useState<FilterStatus>('all');
+
+  const [priorityFilter, setPriorityFilter] =
+    useState<FilterPriority>('all');
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const filtered = tasks.filter((task) => {
+    const matchStatus =
+      statusFilter === 'all' ||
+      task.status === statusFilter;
+
+    const matchPriority =
+      priorityFilter === 'all' ||
+      task.priority === priorityFilter;
+
+    return matchStatus && matchPriority;
+  });
+
+  const completedCount = tasks.filter(
+    (t) => t.status === 'completed'
+  ).length;
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center items-center h-64">
+        Loading...
+      </div>
+    );
+
+  if (error)
+    return (
+      <div className="p-6 text-center text-red-500">
+        {error}
+      </div>
+    );
+
+  return (
+    <div className="max-w-2xl mx-auto p-4 sm:p-6">
+
+      {/* タイトル */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-blue-700">
+            タスク一覧
+          </h1>
+
+          <p className="text-sm text-gray-500 mt-1">
+            {completedCount} / {tasks.length} 件完了
+          </p>
+        </div>
+
+        <Link
+          to="/tasks/new"
+          className="px-4 py-2 bg-blue-500 text-white rounded-lg"
+        >
+          + 新規タスク
+        </Link>
+      </div>
+
+      {/* 状態フィルター */}
+      <div className="flex gap-2 mb-4">
+        <button
+          onClick={() => setStatusFilter('all')}
+          className="px-3 py-1 border rounded"
+        >
+          全て
+        </button>
+
+        <button
+          onClick={() => setStatusFilter('pending')}
+          className="px-3 py-1 border rounded"
+        >
+          未完了
+        </button>
+
+        <button
+          onClick={() => setStatusFilter('completed')}
+          className="px-3 py-1 border rounded"
+        >
+          完了
+        </button>
+      </div>
+
+      {/* 優先度フィルター */}
+      <div className="flex gap-2 mb-6">
+        <button
+          onClick={() => setPriorityFilter('all')}
+          className="px-3 py-1 border rounded"
+        >
+          全優先度
+        </button>
+
+        <button
+          onClick={() => setPriorityFilter('high')}
+          className="px-3 py-1 border rounded"
+        >
+          High
+        </button>
+
+        <button
+          onClick={() => setPriorityFilter('medium')}
+          className="px-3 py-1 border rounded"
+        >
+          Medium
+        </button>
+
+        <button
+          onClick={() => setPriorityFilter('low')}
+          className="px-3 py-1 border rounded"
+        >
+          Low
+        </button>
+      </div>
+
+      {/* タスク一覧 */}
+      <div className="space-y-3">
+        {filtered.map((task) => (
+          <TaskCard
+            key={task.id}
+            task={task}
+            onToggle={toggleTask}
+            onDelete={deleteTask}
+            onClick={(id) =>
+              (window.location.href = `/tasks/${id}`)
+            }
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default TaskList;
+
+////////////////////////
+
+
+//📄 src/App.tsx
+
+import TaskList from './pages/TaskList';
+
+function App() {
+  return <TaskList />;
+}
+
+export default App;
+
+/////////////////
+
+
+// 📄 src/main.tsx
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+
+import { BrowserRouter } from 'react-router-dom';
+
+import App from './App';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>,
+);
+
+//////////////////////////
+-------------------------------------------------
+
+
+TaskListページでは、useStateを利用して
+状態フィルターと優先度フィルターを管理している。
+
+filter()メソッドを利用することで、
+条件に一致するタスクだけを一覧表示できる。
+
+また、TaskCardコンポーネントをmap()で繰り返し表示し、
+タスク一覧UIを構築している。
+
+
+++++++++++++++++++++++++++++++++++++
+
+
+
+▶  TaskNewページ（タスク作成フォーム）
+
+👉このステップは、次の学習が重要です。
+
+React Hook Form
+Zodバリデーション
+useNavigate
+フォーム入力
+TailwindCSSフォームUI
+
+
+📦まずインストール
+
+ターミナル：
+
+npm install react-hook-form zod @hookform/resolvers
+
+
+📁追加ファイルの設定
+
+src/
+├─ schemas/
+│  └─ taskSchema.ts
+├─ pages/
+│  └─ TaskNew.tsx
+
+
+
+// 📄 src/schemas/taskSchema.ts
+
+import { z } from 'zod';
+
+export const taskSchema = z.object({
+  title: z
+    .string()
+    .min(1, 'タイトルは必須です')
+    .max(100, '100文字以内'),
+
+  description: z
+    .string()
+    .max(500, '500文字以内')
+    .optional(),
+
+  priority: z.enum(['high', 'medium', 'low']),
+
+  dueDate: z.string().optional().nullable(),
+});
+
+export type TaskInput = z.infer<typeof taskSchema>;
+
+/////////////////////
+
+
+📄 taskStore.ts 修正(createTask追加)
+
+👉interface 部分に追加
+
+createTask: (task: any) => Promise<void>;
+
+👉createTask 実装の追加
+
+// 📄 src/stores/taskStore.ts
+
+interface TaskStore {
+  tasks: Task[];
+  isLoading: boolean;
+  error: string | null;
+
+  fetchTasks: () => void;
+  toggleTask: (id: number) => void;
+  deleteTask: (id: number) => void;
+
+  createTask: (task: any) => Promise<void>; // ⭐ ここを追加
+}
+
+////////////////////
+
+
+// 📄最終createTaskを含む例
+
+createTask: async (task) => {
+  set((state) => ({
+    tasks: [
+      ...state.tasks,
+      {
+        id: Date.now(),
+        ...task,
+      },
+    ],
+  }));
+},
+
+//////////////////////
+
+
+👉 taskStore.ts 全内容
+
+// 📄 src/stores/taskStore.ts
+
+import { create } from 'zustand';
+import type { Task } from '../types/types';
+
+interface TaskStore {
+  tasks: Task[];
+  isLoading: boolean;
+  error: string | null;
+
+  fetchTasks: () => void;
+  toggleTask: (id: number) => void;
+  deleteTask: (id: number) => void;
+
+  createTask: (task: Omit<Task, 'id'>) => void;
+}
+
+const useTaskStore = create<TaskStore>((set) => ({
+  tasks: [],
+  isLoading: false,
+  error: null,
+
+  fetchTasks: () => {
+    set({ isLoading: true });
+
+    setTimeout(() => {
+      set({
+        tasks: [
+          {
+            id: 1,
+            title: 'React復習',
+            description: 'Hooksを学習する',
+            priority: 'high',
+            status: 'pending',
+          },
+        ],
+        isLoading: false,
+      });
+    }, 500);
+  },
+
+  toggleTask: (id) =>
+    set((state) => ({
+      tasks: state.tasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              status:
+                task.status === 'pending'
+                  ? 'completed'
+                  : 'pending',
+            }
+          : task
+      ),
+    })),
+
+  deleteTask: (id) =>
+    set((state) => ({
+      tasks: state.tasks.filter((task) => task.id !== id),
+    })),
+
+  createTask: (task) =>
+    set((state) => ({
+      tasks: [
+        ...state.tasks,
+        {
+          id: Date.now(),
+          ...task,
+        },
+      ],
+    })),
+}));
+
+export default useTaskStore;
+
+///////////////////////////
+
+
+// 📄 src/pages/TaskNew.tsx
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { useNavigate } from 'react-router-dom';
+
+import { taskSchema } from '../schemas/taskSchema';
+import type { TaskInput } from '../schemas/taskSchema';
+
+import useTaskStore from '../stores/taskStore';
+
+function TaskNew() {
+  const createTask = useTaskStore((s) => s.createTask);
+
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<TaskInput>({
+    resolver: zodResolver(taskSchema),
+
+    defaultValues: {
+      priority: 'medium',
+    },
+  });
+
+  const onSubmit = async (data: TaskInput) => {
+    await createTask({
+      title: data.title,
+      description: data.description ?? '',
+      priority: data.priority,
+      status: 'pending',
+      dueDate: data.dueDate ?? null,
+    });
+
+    navigate('/tasks');
+  };
+
+  return (
+    <div className="max-w-lg mx-auto p-4 sm:p-6">
+
+      <h1 className="text-2xl font-bold text-blue-700 mb-6">
+        新規タスク
+      </h1>
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-4"
+      >
+
+        {/* タイトル */}
+        <div>
+          <label className="block mb-1 font-medium">
+            タイトル
+          </label>
+
+          <input
+            type="text"
+            {...register('title')}
+            className="w-full border rounded-lg px-3 py-2"
+          />
+
+          {errors.title && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.title.message}
+            </p>
+          )}
+        </div>
+
+        {/* 説明 */}
+        <div>
+          <label className="block mb-1 font-medium">
+            説明
+          </label>
+
+          <textarea
+            {...register('description')}
+            className="w-full border rounded-lg px-3 py-2"
+            rows={4}
+          />
+
+          {errors.description && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.description.message}
+            </p>
+          )}
+        </div>
+
+        {/* 優先度 */}
+        <div>
+          <label className="block mb-1 font-medium">
+            優先度
+          </label>
+
+          <select
+            {...register('priority')}
+            className="w-full border rounded-lg px-3 py-2"
+          >
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        {/* 期限 */}
+        <div>
+          <label className="block mb-1 font-medium">
+            期限日
+          </label>
+
+          <input
+            type="date"
+            {...register('dueDate')}
+            className="w-full border rounded-lg px-3 py-2"
+          />
+        </div>
+
+        {/* ボタン */}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full py-2 bg-blue-500 text-white rounded-lg disabled:opacity-50"
+        >
+          {isSubmitting
+            ? '作成中...'
+            : 'タスクを作成'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default TaskNew;
+
+//////////////////////////
+
+
+📄 App.tsxを修正
+
+👉Router 追加が必要
+
+// 📄 src/App.tsx
+
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+import TaskList from './pages/TaskList';
+import TaskNew from './pages/TaskNew';
+
+function App() {
+  return (
+    <Routes>
+
+      {/*デフォルトパス→/tasksに移動*/}
+      <Route path="/" element={<Navigate to="/tasks" />} />
+
+      <Route path="/tasks" element={<TaskList />} />
+      <Route path="/tasks/new" element={<TaskNew />} />
+
+    </Routes>
+  );
+}
+
+export default App;
+
+//////////////////////////
+
+
+👉main.tsx 修正する
+
+// 📄src/main.tsx
+
+👉下の行からこの部分を削除
+
+npm install react-hook-form zod @hookform/resolvers
+
+
+.
+.
+.
+  </React.StrictMode>
+);
+
+////////////////////////
+
+
+🔥 localhost アクセスアドレス
+
+http://localhost:5173/tasks
+
+------------------------------------
+
+TaskNewページでは、
+React Hook FormとZodを利用して
+フォーム入力とバリデーションを実装している。
+
+register()を利用することで、
+各入力フィールドをフォーム状態と連携できる。
+
+また、Zodスキーマを利用することで、
+入力値の型安全性とバリデーションを同時に実現している。
+
+
+++++++++++++++++++++++++++++++++++++++++++
+
+
+10-6　App.tsxでアプリ全体を組み上げる
+
+🎯 完成型アーキテクチャステップ
+
+
+// 📄 src/App.tsx
+
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+import TaskList from './pages/TaskList';
+import TaskNew from './pages/TaskNew';
+
+function App() {
+  return (
+    <Routes>
+      {/* 기본 경로 → /tasks로 이동 */}
+      <Route path="/" element={<Navigate to="/tasks" replace />} />
+
+      <Route path="/tasks" element={<TaskList />} />
+      <Route path="/tasks/new" element={<TaskNew />} />
+    </Routes>
+  );
+}
+
+export default App;
+
+//////////////////////
+
+
+✅今の構造
+
+/ → /tasksリダイレクト
+/tasks→リスト
+/tasks/new → 作成
+
+👉ミニSPA構造です
+
+
+本章では認証機能を含めず、
+タスク管理機能にフォーカスしたシンプルなSPA構成で実装している。
+
+React Routerを用いてページ遷移を行い、
+状態管理にはZustandを使用している。
+
++++++++++++++++++++++++++++++
+
+
+10-7　Vercelへのデプロイ：公開URLを手に入れる
+
+🚀 展開段階（実務段階）
+
+✅ビルドテスト(必須)
+
+ターミナル：
+
+npm run build
+
+エラーが発生した場合は、.viteフォルダを削除してください。
+my-react-app\node_modules\.vite フォルダーを削除します。
+
+
+
+👉ブラウザで以下のアドレスにアクセスします。
+
+https://vercel.com
+
+画面右上：
+👉 Log In してください
+
+https://vercel.com/new?teamSlug=YourName-projects
+
+このページにアクセスした後、右上にある[+ Add New...] New Project
+をクリックします。
+
+👉プロジェクト（例：my-react-app）を見つけて選択してインストールします
+
+Import Git Repositoryページで[Import]をクリック
+👉そのままにして[Deploy]をクリック
+
+🎯成功するとURLが生成されます
+例）https://my-react-app.vercel.app
+
+👉画面右下の [Deploy] ボタンをクリック
+
++++++++++++++++++++++++++++++++++++++++++++
+
+
+10-8　GitHubのREADMEを整える：採用担当者に見せるために
+
+①README.mdを開き、以下の内容と交換してください
+c:\dev\my-react-app\README.md
+
+
+
+# TaskFlow - タスク管理SPA
+
+## ライブデモ
+> https://taskflow-xxx.vercel.app  
+> テストアカウント: admin / password123
+
+---
+
+## 概要
+
+認証・REST API連携・複数ページ遷移を備えたタスク管理SPAです。  
+SI出身バックエンドエンジニアがReact + TypeScriptを習得する過程で作成しました。
+
+---
+
+## 使用技術
+
+| カテゴリ       | 技術                              |
+|--------------|----------------------------------|
+| UI           | React 18 / TypeScript 5          |
+| ルーティング  | React Router v6                  |
+| 状態管理     | Zustand                          |
+| フォーム      | React Hook Form + zod            |
+| API通信      | axios + MSW（モック）             |
+| スタイル      | Tailwind CSS                     |
+| テスト       | Vitest + React Testing Library   |
+| CI/CD       | GitHub Actions + Vercel          |
+
+---
+
+## 主な機能
+
+- ユーザー認証（ログイン・ログアウト・セッション永続化）
+- タスクのCRUD（作成・一覧・詳細・完了トグル・削除）
+- 優先度・完了状態によるフィルタリング
+- 期限切れタスクのビジュアル警告
+- オプティミスティックUI更新
+- レスポンシブ対応（PC・スマートフォン）
+
+---
+
+## ローカル環境での起動
+
+```bash
+git clone https://github.com/YOUR_USERNAME/taskflow.git
+cd taskflow
+npm install
+npm run dev
+```
+
+---
+
+## 設計方針
+
+- 状態管理には軽量な Zustand を採用
+- バックエンド未実装でも開発可能なよう MSW を導入
+- 保守性を意識して Feature 単位でディレクトリ分割
+
+---
+
+## 今後の改善予定
+
+- ダークモード対応
+- E2Eテスト導入（Playwright）
+- Docker対応
+- 通知機能追加
+
+
+
+

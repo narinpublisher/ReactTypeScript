@@ -1,0 +1,21 @@
+▶  Step 5　App.tsxで組み合わせる
+
+
+// 📁 src/App.tsx
+
+import PostList   from "./components/PostList";
+import CreatePost from "./components/CreatePost";
+
+function App() {
+  return (
+    <div>
+      <CreatePost />
+      <PostList />
+    </div>
+  );
+}
+
+export default App;
+
+
+

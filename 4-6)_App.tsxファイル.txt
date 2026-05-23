@@ -1,0 +1,11 @@
+✅4-5　useEffect：コンポーネントのライフサイクルを制御する
+
+
+// src/App.tsx
+import EffectSample from "./components/EffectSample";
+
+function App() {
+  return <EffectSample />;
+}
+
+export default App;

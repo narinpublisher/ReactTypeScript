@@ -1,0 +1,637 @@
+第8章 推薦プロジェクトの構成
+
+src/
+ ┣ components/
+ ┃ ┣ SimpleForm.tsx
+ ┃ ┣ LoginFormRHF.tsx
+ ┃ ┗ RegisterForm.tsx
+ ┃ ┗ RegisterFormUseState.tsx
+ ┣ schemas/
+ ┃ ┗ registerSchema.ts
+ ┗ App.tsx
+
+
+
+
+// 📁 src/schemas/registerSchema.ts
+
+import { z } from "zod";
+
+export const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .min(1, "名前は必須です"),
+
+    email: z
+      .string()
+      .email("メール形式で入力してください"),
+
+    password: z
+      .string()
+      .min(8, "8文字以上で入力してください"),
+
+    confirmPassword: z.string(),
+  })
+
+  .refine(
+    (data) => data.password === data.confirmPassword,
+    {
+      message: "パスワードが一致しません",
+      path: ["confirmPassword"],
+    }
+  );
+
+export type RegisterFormData =
+  z.infer<typeof registerSchema>;
+
+/////////////////////////////////
+
+
+// 📁 src/components/SimpleForm.tsx
+
+import { useForm } from "react-hook-form";
+
+type FormData = {
+  email: string;
+};
+
+function SimpleForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>();
+
+  const onSubmit = (data: FormData) => {
+    console.log(data);
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>Simple Form</h2>
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div style={{ marginBottom: "12px" }}>
+          <input
+            type="text"
+            placeholder="Email"
+            {...register("email", {
+              required: "メールアドレスは必須です",
+              pattern: {
+                value:
+                  /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message:
+                  "メール形式で入力してください",
+              },
+            })}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+        </div>
+
+        {errors.email && (
+          <p style={{ color: "red" }}>
+            {errors.email.message}
+          </p>
+        )}
+
+        <button type="submit">
+          Submit
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default SimpleForm;
+
+///////////////////////////////////
+
+
+// 📁 src/components/LoginFormRHF.tsx
+
+import { useForm } from "react-hook-form";
+
+type LoginForm = {
+  email: string;
+  password: string;
+};
+
+function LoginFormRHF() {
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<LoginForm>();
+
+  const onSubmit = (data: LoginForm) => {
+    console.log(data);
+
+    // 認証失敗を再現
+    setError("root", {
+      message: "ログインに失敗しました",
+    });
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>Login Form</h2>
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div style={{ marginBottom: "10px" }}>
+          <input
+            type="text"
+            placeholder="Email"
+            {...register("email", {
+              required:
+                "メールアドレスは必須です",
+            })}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+
+          {errors.email && (
+            <p style={{ color: "red" }}>
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        <div style={{ marginBottom: "10px" }}>
+          <input
+            type="password"
+            placeholder="Password"
+            {...register("password", {
+              required:
+                "パスワードは必須です",
+            })}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+
+          {errors.password && (
+            <p style={{ color: "red" }}>
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        {errors.root && (
+          <p style={{ color: "red" }}>
+            {errors.root.message}
+          </p>
+        )}
+
+        <button type="submit">
+          Login
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default LoginFormRHF;
+
+///////////////////////////////////////
+
+
+//📁 src/components/RegisterForm.tsx
+
+import { useForm } from "react-hook-form";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { registerSchema }
+from "../schemas/registerSchema";
+
+import type { RegisterFormData }
+from "../schemas/registerSchema";
+
+function RegisterForm() {
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
+  });
+
+  const password = watch("password", "");
+
+  const getStrength = () => {
+    if (password.length < 4) {
+      return "Weak";
+    }
+
+    if (password.length < 8) {
+      return "Medium";
+    }
+
+    return "Strong";
+  };
+
+  const onSubmit = (
+    data: RegisterFormData
+  ) => {
+    console.log(data);
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>User Register Form</h2>
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div style={{ marginBottom: "12px" }}>
+          <input
+            type="text"
+            placeholder="Name"
+            {...register("name")}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+
+          {errors.name && (
+            <p style={{ color: "red" }}>
+              {errors.name.message}
+            </p>
+          )}
+        </div>
+
+        <div style={{ marginBottom: "12px" }}>
+          <input
+            type="text"
+            placeholder="Email"
+            {...register("email")}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+
+          {errors.email && (
+            <p style={{ color: "red" }}>
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        <div style={{ marginBottom: "12px" }}>
+          <input
+            type="password"
+            placeholder="Password"
+            {...register("password")}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+
+          <p>
+            Password Strength:
+            {getStrength()}
+          </p>
+
+          {errors.password && (
+            <p style={{ color: "red" }}>
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <div style={{ marginBottom: "12px" }}>
+          <input
+            type="password"
+            placeholder="Confirm Password"
+            {...register("confirmPassword")}
+            style={{
+              width: "300px",
+              padding: "8px",
+            }}
+          />
+
+          {errors.confirmPassword && (
+            <p style={{ color: "red" }}>
+              {errors.confirmPassword.message}
+            </p>
+          )}
+        </div>
+
+        <button type="submit">
+          Register
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default RegisterForm;
+
+/////////////////////////////////
+
+
+
+//  📁 src/components/RegisterFormUseState.tsx
+
+import { useState } from "react";
+
+function RegisterFormUseState() {
+  const [name, setName] =
+    useState("");
+
+  const [email, setEmail] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [confirmPassword,
+    setConfirmPassword] =
+    useState("");
+
+  const [errors, setErrors] =
+    useState<{
+      name?: string;
+      email?: string;
+      password?: string;
+      confirmPassword?: string;
+    }>({});
+
+  const validate = () => {
+    const newErrors: typeof errors = {};
+
+    if (!name.trim()) {
+      newErrors.name =
+        "名前は必須です";
+    }
+
+    if (!email.includes("@")) {
+      newErrors.email =
+        "メール形式で入力してください";
+    }
+
+    if (password.length < 8) {
+      newErrors.password =
+        "8文字以上で入力してください";
+    }
+
+    if (password !== confirmPassword) {
+      newErrors.confirmPassword =
+        "パスワードが一致しません";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors)
+      .length === 0;
+  };
+
+  const handleSubmit = () => {
+    if (!validate()) return;
+
+    alert("登録成功");
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>
+        Register Form
+        (useState Version)
+      </h2>
+
+      <div>
+        <input
+          type="text"
+          placeholder="Name"
+          value={name}
+          onChange={(e) =>
+            setName(e.target.value)
+          }
+        />
+
+        {errors.name && (
+          <p style={{ color: "red" }}>
+            {errors.name}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <input
+          type="text"
+          placeholder="Email"
+          value={email}
+          onChange={(e) =>
+            setEmail(e.target.value)
+          }
+        />
+
+        {errors.email && (
+          <p style={{ color: "red" }}>
+            {errors.email}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) =>
+            setPassword(e.target.value)
+          }
+        />
+
+        {errors.password && (
+          <p style={{ color: "red" }}>
+            {errors.password}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <input
+          type="password"
+          placeholder="Confirm Password"
+          value={confirmPassword}
+          onChange={(e) =>
+            setConfirmPassword(
+              e.target.value
+            )
+          }
+        />
+
+        {errors.confirmPassword && (
+          <p style={{ color: "red" }}>
+            {errors.confirmPassword}
+          </p>
+        )}
+      </div>
+
+      <button onClick={handleSubmit}>
+        Register
+      </button>
+    </div>
+  );
+}
+
+export default RegisterFormUseState;
+
+///////////////////////////////////////////////
+
+
+
+//📁 src/App.tsx
+
+import SimpleForm from "./components/SimpleForm";
+import LoginFormRHF from "./components/LoginFormRHF";
+import RegisterForm from "./components/RegisterForm";
+
+function App() {
+  return (
+    <div>
+      <SimpleForm />
+
+      <hr />
+
+      <LoginFormRHF />
+
+      <hr />
+
+      <RegisterForm />
+    </div>
+  );
+}
+
+export default App;
+
+///////////////////////////
+
+
+
+コマンドプロンプト（ターミナル）を開き、以下のフックをインストールしてください
+
+c:\dev\my-react-app> npm install react-hook-form zod @hookform/resolvers
+
+c:\dev\my-react-app> npm run dev
+
+
+=================================
+
+ファイルを追加します
+
+
+// 📁 src/components/FormField.tsx
+
+type Props = {
+  label: string;
+  error?: string;
+};
+
+function FormField({
+  label,
+  error,
+}: Props) {
+  return (
+    <div style={{ marginBottom: "16px" }}>
+      <label
+        style={{
+          display: "block",
+          marginBottom: "6px",
+        }}
+      >
+        {label}
+      </label>
+
+      <input
+        type="text"
+        style={{
+          width: "300px",
+          padding: "8px",
+        }}
+      />
+
+      {error && (
+        <p style={{ color: "red" }}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default FormField;
+
+///////////////////////////////////////
+
+
+
+//  📁 c:\de\my-react-app\src\App.tsx
+
+
+import FormField from "./components/FormField";
+
+function App() {
+  return (
+    <div style={{ padding: "20px" }}>
+      <FormField
+        label="メールアドレス"
+        error="メール形式で入力してください"
+      />
+    </div>
+  );
+}
+
+export default App;
+
+/////////////////////////////
+
+
+2つのファイルコードを比較してください
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
